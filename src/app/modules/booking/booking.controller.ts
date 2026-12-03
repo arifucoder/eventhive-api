@@ -7,6 +7,12 @@ const createBooking = async (req: Request, res: Response): Promise<void> => {
   sendResponse(res, 201, "Tickets booked successfully", booking);
 };
 
+const getUserBookings = async (req: Request, res: Response): Promise<void> => {
+  const bookings = await bookingService.getUserBookings(req.user!.id);
+  sendResponse(res, 200, "Bookings retrieved successfully", bookings);
+};
+
 export const bookingController = {
   createBooking,
+  getUserBookings,
 };

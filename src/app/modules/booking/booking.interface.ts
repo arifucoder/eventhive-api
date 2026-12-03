@@ -10,3 +10,17 @@ export type BookingRow = {
   created_at: Date;
   updated_at: Date;
 };
+
+export type UserBooking = {
+  id: number;
+  event: {
+    id: number;
+    title: string;
+    date: Date;
+    location: string;
+  };
+  tickets_booked: number;
+  total_price: string;
+  status: BookingStatus;
+  created_at: Date;
+};

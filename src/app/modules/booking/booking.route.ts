@@ -13,4 +13,7 @@ router.post(
   bookingController.createBooking,
 );
 
+// only the logged-in user's own bookings, newest first
+router.get("/", auth(), bookingController.getUserBookings);
+
 export const bookingRoutes = router;

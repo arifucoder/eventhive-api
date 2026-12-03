@@ -1,6 +1,7 @@
+import { pool } from "../../config/db.js";
 import { AppError } from "../../utils/AppError.js";
 import { withTransaction } from "../../utils/transaction.js";
-import type { BookingRow } from "./booking.interface.js";
+import type { BookingRow, BookingStatus, UserBooking } from "./booking.interface.js";
 import type { CreateBookingPayload } from "./booking.validation.js";
 
 export const BOOKING_COLUMNS = `id, event_id, attendee_id, tickets_booked, total_price,
@@ -61,14 +62,54 @@ const createBooking = async (
     // 5 + 6. total_price = price * tickets (calculated in SQL as NUMERIC, no float errors)
     const bookingResult = await client.query<BookingRow>(
       `INSERT INTO bookings (event_id, attendee_id, tickets_booked, total_price, status)
-       VALUES ($1, $2, $3, $4::numeric * $3, 'confirmed')
+       VALUES ($1, $2, $3, $4::numeric * $5::integer, 'confirmed')
        RETURNING ${BOOKING_COLUMNS}`,
-      [event_id, userId, tickets_booked, event.price],
+      [event_id, userId, tickets_booked, event.price, tickets_booked],
     );
 
     return bookingResult.rows[0]!;
   });
 
+type UserBookingJoinRow = {
+  id: number;
+  tickets_booked: number;
+  total_price: string;
+  status: BookingStatus;
+  created_at: Date;
+  event_id: number;
+  event_title: string;
+  event_date: Date;
+  event_location: string;
+};
+
+const getUserBookings = async (userId: number): Promise<UserBooking[]> => {
+  const result = await pool.query<UserBookingJoinRow>(
+    `SELECT b.id, b.tickets_booked, b.total_price, b.status, b.created_at,
+            e.id AS event_id, e.title AS event_title,
+            e.date AS event_date, e.location AS event_location
+     FROM bookings b
+     JOIN events e ON e.id = b.event_id
+     WHERE b.attendee_id = $1
+     ORDER BY b.created_at DESC, b.id DESC`,
+    [userId],
+  );
+
+  return result.rows.map((row) => ({
+    id: row.id,
+    event: {
+      id: row.event_id,
+      title: row.event_title,
+      date: row.event_date,
+      location: row.event_location,
+    },
+    tickets_booked: row.tickets_booked,
+    total_price: row.total_price,
+    status: row.status,
+    created_at: row.created_at,
+  }));
+};
+
 export const bookingService = {
   createBooking,
+  getUserBookings,
 };
