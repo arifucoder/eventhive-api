@@ -12,7 +12,7 @@ Built with **Node.js, TypeScript (strict), Express 5, PostgreSQL (raw SQL with `
 | :--- | :--- |
 | **Live API** | https://eventhipe.vercel.app |
 | **GitHub Repo** | https://github.com/arifucoder/eventhive-api |
-| **Interview Video** | https://YOUR-VIDEO-LINK |
+| **Interview Video** | https://drive.google.com/file/d/1uVSCGshtJpnU7_HDZ7JVW3XhQ9K7fgJu/view?usp=sharing |
 
 ---
 
