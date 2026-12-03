@@ -7,7 +7,7 @@ export type EventRow = {
   location: string;
   total_seats: number;
   available_seats: number;
-  price: string; // NUMERIC comes back from pg as string, e.g. "1500.00"
+  price: string;
   organizer_id: number;
   created_at: Date;
   updated_at: Date;

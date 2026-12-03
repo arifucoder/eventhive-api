@@ -1,5 +1,4 @@
 export const schemaSQL = `
--- ============ USERS ============
 CREATE TABLE IF NOT EXISTS users (
   id          SERIAL PRIMARY KEY,
   name        VARCHAR(100) NOT NULL,
@@ -11,7 +10,6 @@ CREATE TABLE IF NOT EXISTS users (
   updated_at  TIMESTAMPTZ  NOT NULL DEFAULT NOW()
 );
 
--- ============ EVENTS ============
 CREATE TABLE IF NOT EXISTS events (
   id               SERIAL PRIMARY KEY,
   title            VARCHAR(255)  NOT NULL,
@@ -29,7 +27,6 @@ CREATE TABLE IF NOT EXISTS events (
     CHECK (available_seats >= 0 AND available_seats <= total_seats)
 );
 
--- ============ BOOKINGS ============
 CREATE TABLE IF NOT EXISTS bookings (
   id              SERIAL PRIMARY KEY,
   event_id        INTEGER       NOT NULL REFERENCES events(id) ON DELETE CASCADE,
@@ -47,7 +44,6 @@ CREATE INDEX IF NOT EXISTS idx_events_created_at    ON events(created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_bookings_attendee_id ON bookings(attendee_id);
 CREATE INDEX IF NOT EXISTS idx_bookings_event_id    ON bookings(event_id);
 
--- ============ updated_at AUTO REFRESH ============
 CREATE OR REPLACE FUNCTION set_updated_at()
 RETURNS TRIGGER AS $$
 BEGIN

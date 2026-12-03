@@ -37,7 +37,6 @@ export const validate =
       if (!result.success) {
         errors.push(...toFieldErrors(result.error.issues, "body"));
       } else {
-        // replace body with the parsed (trimmed / coerced) data
         req.body = result.data;
       }
     }

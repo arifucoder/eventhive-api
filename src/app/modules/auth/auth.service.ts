@@ -36,7 +36,6 @@ const loginUser = async (payload: LoginPayload): Promise<LoginResult> => {
   );
   const user = result.rows[0];
 
-  // same message for wrong email and wrong password
   if (!user || !(await bcrypt.compare(password, user.password))) {
     throw new AppError(401, "Invalid email or password");
   }

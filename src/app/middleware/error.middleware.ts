@@ -16,12 +16,10 @@ const isJsonParseError = (err: unknown): boolean =>
   "type" in err &&
   (err as { type: unknown }).type === "entity.parse.failed";
 
-// Unknown routes -> 404
 export const notFoundHandler: RequestHandler = (req, _res, next) => {
   next(new AppError(404, `Route not found: ${req.method} ${req.originalUrl}`));
 };
 
-// Centralized error handler (Express 5 forwards async errors here automatically)
 export const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
   let statusCode = 500;
   let message = "Internal Server Error";
@@ -36,17 +34,17 @@ export const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
     message = "Invalid JSON in request body";
   } else if (isPgError(err)) {
     switch (err.code) {
-      case "23505": // unique_violation
+      case "23505":
         statusCode = 409;
         message = "Resource already exists";
         break;
-      case "23502": // not_null_violation
-      case "23503": // foreign_key_violation
-      case "23514": // check_violation
-      case "22P02": // invalid_text_representation
-      case "22003": // numeric_value_out_of_range
-      case "22007": // invalid_datetime_format
-      case "22008": // datetime_field_overflow
+      case "23502":
+      case "23503":
+      case "23514":
+      case "22P02":
+      case "22003":
+      case "22007":
+      case "22008":
         statusCode = 400;
         message = "Invalid data provided";
         break;

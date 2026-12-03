@@ -22,7 +22,6 @@ const createBooking = async (
   withTransaction(async (client) => {
     const { event_id, tickets_booked } = payload;
 
-    // 1. find event + lock the row so two bookings can't oversell seats
     const eventResult = await client.query<EventForBooking>(
       `SELECT id, organizer_id, date, available_seats, price
        FROM events
@@ -36,22 +35,18 @@ const createBooking = async (
       throw new AppError(404, "Event not found");
     }
 
-    // 2. organizer cannot book own event
     if (event.organizer_id === userId) {
       throw new AppError(403, "Organizers cannot book tickets for their own events");
     }
 
-    // 3. event already passed
     if (new Date(event.date).getTime() <= Date.now()) {
       throw new AppError(400, "Cannot book tickets for an event that has already passed");
     }
 
-    // 4. enough seats?
     if (event.available_seats < tickets_booked) {
       throw new AppError(400, "Insufficient available seats for this event");
     }
 
-    // 6. decrement seats
     await client.query(
       `UPDATE events
        SET available_seats = available_seats - $1
@@ -59,7 +54,6 @@ const createBooking = async (
       [tickets_booked, event_id],
     );
 
-    // 5 + 6. total_price = price * tickets (calculated in SQL as NUMERIC, no float errors)
     const bookingResult = await client.query<BookingRow>(
       `INSERT INTO bookings (event_id, attendee_id, tickets_booked, total_price, status)
        VALUES ($1, $2, $3, $4::numeric * $5::integer, 'confirmed')
@@ -111,7 +105,6 @@ const getUserBookings = async (userId: number): Promise<UserBooking[]> => {
 
 const cancelBooking = async (bookingId: number, userId: number): Promise<BookingRow> =>
   withTransaction(async (client) => {
-    // 1. booking exists (404) -> belongs to caller (403)
     const bookingResult = await client.query<BookingRow>(
       `SELECT ${BOOKING_COLUMNS} FROM bookings WHERE id = $1 FOR UPDATE`,
       [bookingId],
@@ -125,12 +118,10 @@ const cancelBooking = async (bookingId: number, userId: number): Promise<Booking
       throw new AppError(403, "Forbidden: you can only cancel your own bookings");
     }
 
-    // 2. already cancelled -> 409
     if (booking.status === "cancelled") {
       throw new AppError(409, "Booking is already cancelled");
     }
 
-    // 3. event already started -> 400 (lock event row before changing seats)
     const eventResult = await client.query<{ date: Date }>(
       "SELECT date FROM events WHERE id = $1 FOR UPDATE",
       [booking.event_id],
@@ -141,7 +132,6 @@ const cancelBooking = async (bookingId: number, userId: number): Promise<Booking
       throw new AppError(400, "Cannot cancel a booking after the event has started");
     }
 
-    // 4. give seats back + mark cancelled
     await client.query(
       `UPDATE events
        SET available_seats = available_seats + $1

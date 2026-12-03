@@ -1,6 +1,5 @@
 import { z } from "zod";
 
-// :id path param -> must be a positive integer
 export const idParamSchema = z.object({
   id: z
     .string()

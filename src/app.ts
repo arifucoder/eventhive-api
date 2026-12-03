@@ -13,7 +13,6 @@ app.get("/", (_req: Request, res: Response) => {
 
 app.use("/api/v1", router);
 
-// 404 + centralized error handler must be registered last
 app.use(notFoundHandler);
 app.use(errorHandler);
 

@@ -14,7 +14,6 @@ const createEvent = async (
 ): Promise<EventRow> => {
   const { title, description, category, date, location, total_seats, price } = payload;
 
-  // available_seats starts equal to total_seats
   const result = await pool.query<EventRow>(
     `INSERT INTO events
        (title, description, category, date, location, total_seats, available_seats, price, organizer_id)
@@ -28,7 +27,6 @@ const createEvent = async (
 
 const getAllEvents = async (search?: string): Promise<EventRow[]> => {
   if (search) {
-    // escape LIKE wildcards so user input is matched literally
     const escaped = search.replace(/[\\%_]/g, "\\$&");
     const result = await pool.query<EventRow>(
       `SELECT ${EVENT_COLUMNS} FROM events
@@ -88,7 +86,6 @@ const getEventById = async (id: number): Promise<EventWithOrganizer> => {
   };
 };
 
-// Whitelist of columns that can be updated (column names never come from user input)
 const UPDATABLE_FIELDS = [
   "title",
   "description",
@@ -99,7 +96,6 @@ const UPDATABLE_FIELDS = [
   "price",
 ] as const;
 
-// Locks the event row, then checks: exists (404) -> owner (403)
 const findOwnedEventForUpdate = async (
   client: PoolClient,
   eventId: number,
@@ -142,7 +138,6 @@ const updateEvent = async (
     const setClauses: string[] = [];
     const values: unknown[] = [];
 
-    // build "column = $n" only for fields present in the body
     for (const field of UPDATABLE_FIELDS) {
       const value = payload[field];
       if (value !== undefined) {
@@ -151,7 +146,6 @@ const updateEvent = async (
       }
     }
 
-    // seat adjustment: available = new total - confirmed tickets sold
     if (payload.total_seats !== undefined) {
       const sold = await getSoldTickets(client, eventId);
       const newAvailableSeats = payload.total_seats - sold;
@@ -193,7 +187,6 @@ const deleteEvent = async (eventId: number, userId: number): Promise<void> =>
       throw new AppError(400, "Cannot delete event with confirmed bookings");
     }
 
-    // cancelled bookings are removed by ON DELETE CASCADE
     await client.query("DELETE FROM events WHERE id = $1", [eventId]);
   });
 

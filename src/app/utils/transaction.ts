@@ -1,7 +1,6 @@
 import type { PoolClient } from "pg";
 import { pool } from "../config/db.js";
 
-// Runs fn inside BEGIN/COMMIT. Any thrown error -> ROLLBACK.
 export const withTransaction = async <T>(
   fn: (client: PoolClient) => Promise<T>,
 ): Promise<T> => {

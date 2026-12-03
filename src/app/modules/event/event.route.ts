@@ -22,8 +22,6 @@ router.get("/", validate({ query: searchEventQuerySchema }), eventController.get
 
 router.get("/:id", validate({ params: idParamSchema }), eventController.getEventById);
 
-// any logged-in user may call these; the service returns
-// 404 if the event doesn't exist, then 403 if the caller isn't its organizer
 router.patch(
   "/:id",
   auth(),

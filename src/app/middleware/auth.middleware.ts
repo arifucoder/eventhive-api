@@ -3,13 +3,6 @@ import type { UserRole } from "../modules/auth/auth.interface.js";
 import { AppError } from "../utils/AppError.js";
 import { verifyToken } from "../utils/jwt.js";
 
-/**
- * auth()                      -> any logged-in user
- * auth("organizer")           -> only organizers
- * auth("attendee", "organizer") -> either role
- *
- * Accepts both "Authorization: Bearer <token>" and "Authorization: <token>".
- */
 export const auth =
   (...allowedRoles: UserRole[]) =>
   (req: Request, _res: Response, next: NextFunction): void => {

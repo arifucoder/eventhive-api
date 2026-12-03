@@ -14,10 +14,8 @@ router.post(
   bookingController.createBooking,
 );
 
-// only the logged-in user's own bookings, newest first
 router.get("/", auth(), bookingController.getUserBookings);
 
-// owner only: 404 -> 403 -> 409 -> 400 checks happen in the service
 router.patch(
   "/:id/cancel",
   auth(),

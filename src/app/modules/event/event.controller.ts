@@ -3,7 +3,6 @@ import { sendResponse } from "../../utils/sendResponse.js";
 import { eventService } from "./event.service.js";
 
 const createEvent = async (req: Request, res: Response): Promise<void> => {
-  // organizer_id always comes from the verified token, never from the body
   const event = await eventService.createEvent(req.body, req.user!.id);
   sendResponse(res, 201, "Event created successfully", event);
 };
