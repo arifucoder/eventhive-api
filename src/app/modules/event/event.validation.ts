@@ -28,3 +28,11 @@ export const searchEventQuerySchema = z.object({
 });
 
 export type CreateEventPayload = z.infer<typeof createEventSchema>;
+
+export const updateEventSchema = createEventSchema
+  .partial()
+  .refine((data) => Object.keys(data).length > 0, {
+    message: "At least one field is required to update",
+  });
+
+export type UpdateEventPayload = z.infer<typeof updateEventSchema>;
